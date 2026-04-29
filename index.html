@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chinese Exercises</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body, html {
+            margin: 0;
+            padding: 0;
+            background-color: #1a1a1a;
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            color: #fff;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 50px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #666;
+            border-bottom: 1px solid #333;
+            padding-bottom: 10px;
+            margin-top: 20px;
+            margin-bottom: -20px;
+        }
+
+        .exercise-block {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            background: #1e1e1e;
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .prompt-text {
+            font-size: 1.1rem;
+            color: #ccc;
+            font-family: sans-serif;
+            margin-bottom: 5px;
+        }
+        
+        .chinese-text {
+            font-size: 1.5rem;
+            color: #fff;
+            margin-bottom: 5px;
+            text-align: center;
+        }
+
+        .answer-zone {
+            min-height: 70px;
+            background-color: #242424;
+            padding: 5px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+            border-left: 4px solid transparent;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        .answer-zone.wrong { border-color: #fb8c00; background-color: rgba(251, 140, 0, 0.05); }
+        .answer-zone.correct { border-color: #43a047; background-color: rgba(67, 160, 71, 0.05); }
+
+        .word-bank {
+            min-height: 70px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .tile {
+            height: 60px;
+            padding: 0 15px;
+            min-width: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            font-size: 1.2rem;
+            background-color: #3949ab;
+            transition: filter 0.2s, transform 0.1s;
+        }
+        .tile.in-answer { background-color: #00897b; }
+        .tile:hover { filter: brightness(1.2); }
+        .tile:active { transform: scale(0.95); }
+
+        .text-input {
+            width: 100%;
+            background-color: #242424;
+            border: 1px solid #333;
+            border-left: 4px solid transparent;
+            color: #fff;
+            padding: 15px;
+            font-size: 1.2rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+        .text-input:focus { border-color: #555; }
+        .text-input.wrong { border-color: #fb8c00; border-left-color: #fb8c00; background-color: rgba(251, 140, 0, 0.05); }
+        .text-input.correct { border-color: #43a047; border-left-color: #43a047; background-color: rgba(67, 160, 71, 0.05); }
+
+        .tf-container {
+            display: flex;
+            gap: 10px;
+        }
+        .tf-btn {
+            flex: 1;
+            padding: 15px;
+            background-color: #242424;
+            border: 1px solid #333;
+            color: #ccc;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tf-btn:hover { background-color: #2a2a2a; color: #fff; }
+        .tf-btn.wrong { background-color: rgba(251, 140, 0, 0.1); border-color: #fb8c00; color: #fb8c00; }
+        .tf-btn.correct { background-color: rgba(67, 160, 71, 0.1); border-color: #43a047; color: #43a047; }
+
+        .footer-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+        .btn-show {
+            background: none;
+            border: 1px solid #444;
+            color: #888;
+            padding: 6px 12px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-show:hover { color: #fff; border-color: #fff; }
+        
+        .solution-text {
+            color: #43a047;
+            font-size: 1.1rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        .solution-text.visible { opacity: 1; }
+
+    </style>
+</head>
+<body>
+
+<div class="container" id="app"></div>
+
+<script>
+    const data = {
+      "exercise_1_word_order": [
+        { "russian": "Дешевое такси.", "parts": ["出租车", "便宜", "的"], "correct": "便宜的出租车" },
+        { "russian": "Плохой магазин.", "parts": ["的", "商店", "不好"], "correct": "不好的商店" },
+        { "russian": "Сын, который едет на такси.", "parts": ["出租车", "儿子", "坐", "的"], "correct": "坐出租车的儿子" },
+        { "russian": "Папа, который идет в магазин.", "parts": ["去", "爸爸", "的", "商店"], "correct": "去商店的爸爸" },
+        { "russian": "Сын — это тот, кто идет в магазин.", "parts": ["是", "去", "商店", "儿子", "的"], "correct": "儿子是去商店的" },
+        { "russian": "Господин — тот, кто поехал на такси.", "parts": ["出租车", "先生", "去", "的", "坐", "是"], "correct": "先生是坐出租车去的" },
+        { "russian": "День рождения сына мамы.", "parts": ["儿子", "的", "妈妈", "生日", "的"], "correct": "妈妈的儿子的生日" },
+        { "russian": "Господин из магазина снаружи.", "parts": ["先生", "的", "外面", "商店", "的"], "correct": "外面的商店的先生" },
+        { "russian": "Дешевый магазин — это то, куда папа не поедет на такси.", "parts": ["去", "不会", "的", "便宜", "出租车", "商店", "是", "爸爸", "坐", "的"], "correct": "便宜的商店是爸爸不会坐出租车去的" },
+        { "russian": "Слишком дорогое такси — это то, на котором сын не поедет.", "parts": ["坐", "是", "太贵", "出租车", "不会", "的", "儿子", "的"], "correct": "太贵的出租车是儿子不会坐的" }
+      ],
+      "exercise_2_translation": [
+        { "russian": "Нынешний господин (Господин, который сейчас)", "correct": "现在的先生" },
+        { "russian": "Сын, который снаружи", "correct": "外面的儿子" },
+        { "russian": "Дождливая неделя", "correct": "下雨的星期" },
+        { "russian": "Место, куда не поедут", "correct": "不会去的地方" },
+        { "russian": "Погода — плохая.", "correct": "天气是不好的" },
+        { "russian": "Папа — вчерашний.", "correct": "爸爸是昨天的" },
+        { "russian": "Дешевое такси папы.", "correct": "爸爸的便宜的出租车" },
+        { "russian": "Вчерашнее дождливое место.", "correct": "昨天的下雨的地方" },
+        { "russian": "Сегодняшний день рождения — это то, куда господин не пойдет.", "correct": "今天的生日是先生不会去的" },
+        { "russian": "Дождливая погода — это когда мама не пойдет в магазин.", "correct": "下雨的天气是妈妈不会去商店的" }
+      ],
+      "exercise_3_true_or_false_grammar": [
+        { "sentence": "便宜的太贵", "is_grammatically_correct": false },
+        { "sentence": "妈妈的星期一", "is_grammatically_correct": true },
+        { "sentence": "去商店的出租车", "is_grammatically_correct": true },
+        { "sentence": "坐天气的去", "is_grammatically_correct": false },
+        { "sentence": "先生是下雨的", "is_grammatically_correct": true }
+      ]
+    };
+
+    function shuffle(array) {
+        let current = array.length, random;
+        while (current !== 0) {
+            random = Math.floor(Math.random() * current);
+            current--;
+            [array[current], array[random]] = [array[random], array[current]];
+        }
+        return array;
+    }
+
+    const app = document.getElementById('app');
+
+    function createFooter(correctText) {
+        const footer = document.createElement('div');
+        footer.className = 'footer-panel';
+        const btn = document.createElement('button');
+        btn.className = 'btn-show';
+        btn.innerText = '查看答案';
+        const sol = document.createElement('div');
+        sol.className = 'solution-text';
+        sol.innerText = correctText;
+        
+        btn.onclick = () => sol.classList.toggle('visible');
+        
+        footer.appendChild(btn);
+        footer.appendChild(sol);
+        return footer;
+    }
+
+    function renderEx1() {
+        const sectionTitle = document.createElement('div');
+        sectionTitle.className = 'section-title';
+        sectionTitle.innerText = "1. Составьте предложения";
+        app.appendChild(sectionTitle);
+
+        data.exercise_1_word_order.forEach((ex, index) => {
+            let bank = shuffle([...ex.parts]);
+            let answer = [];
+
+            const block = document.createElement('div');
+            block.className = 'exercise-block';
+
+            const ruText = document.createElement('div');
+            ruText.className = 'prompt-text';
+            ruText.innerText = ex.russian;
+            block.appendChild(ruText);
+
+            const answerZone = document.createElement('div');
+            const wordBank = document.createElement('div');
+            wordBank.className = 'word-bank';
+
+            const updateView = () => {
+                answerZone.innerHTML = '';
+                wordBank.innerHTML = '';
+                
+                const currentStr = answer.join('');
+                if (answer.length === 0) answerZone.className = 'answer-zone';
+                else if (currentStr === ex.correct) answerZone.className = 'answer-zone correct';
+                else answerZone.className = 'answer-zone wrong';
+
+                answer.forEach((w, i) => {
+                    const t = document.createElement('div');
+                    t.className = 'tile in-answer';
+                    t.innerText = w;
+                    t.onclick = () => { bank.push(w); answer.splice(i, 1); updateView(); };
+                    answerZone.appendChild(t);
+                });
+
+                bank.forEach((w, i) => {
+                    const t = document.createElement('div');
+                    t.className = 'tile';
+                    t.innerText = w;
+                    t.onclick = () => { answer.push(w); bank.splice(i, 1); updateView(); };
+                    wordBank.appendChild(t);
+                });
+            };
+
+            updateView();
+            block.appendChild(answerZone);
+            block.appendChild(wordBank);
+            block.appendChild(createFooter(ex.correct));
+            app.appendChild(block);
+        });
+    }
+
+    function renderEx2() {
+        const sectionTitle = document.createElement('div');
+        sectionTitle.className = 'section-title';
+        sectionTitle.innerText = "2. Переведите на китайский";
+        app.appendChild(sectionTitle);
+
+        data.exercise_2_translation.forEach(ex => {
+            const block = document.createElement('div');
+            block.className = 'exercise-block';
+
+            const ruText = document.createElement('div');
+            ruText.className = 'prompt-text';
+            ruText.innerText = ex.russian;
+            block.appendChild(ruText);
+
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'text-input';
+            input.placeholder = "Введите перевод...";
+            
+            input.addEventListener('input', (e) => {
+                const val = e.target.value.replace(/\s/g, '');
+                if (val === '') input.className = 'text-input';
+                else if (val === ex.correct) input.className = 'text-input correct';
+                else input.className = 'text-input wrong';
+            });
+
+            block.appendChild(input);
+            block.appendChild(createFooter(ex.correct));
+            app.appendChild(block);
+        });
+    }
+
+    function renderEx3() {
+        const sectionTitle = document.createElement('div');
+        sectionTitle.className = 'section-title';
+        sectionTitle.innerText = "3. Имеет ли это смысл? (Грамматика)";
+        app.appendChild(sectionTitle);
+
+        data.exercise_3_true_or_false_grammar.forEach(ex => {
+            const block = document.createElement('div');
+            block.className = 'exercise-block';
+
+            const zhText = document.createElement('div');
+            zhText.className = 'chinese-text';
+            zhText.innerText = ex.sentence;
+            block.appendChild(zhText);
+
+            const btnContainer = document.createElement('div');
+            btnContainer.className = 'tf-container';
+
+            const btnTrue = document.createElement('button');
+            btnTrue.className = 'tf-btn';
+            btnTrue.innerText = '✅ 有道理';
+            
+            const btnFalse = document.createElement('button');
+            btnFalse.className = 'tf-btn';
+            btnFalse.innerText = '❌ 没道理';
+
+            const handleGuess = (guess, clickedBtn, otherBtn) => {
+                clickedBtn.className = 'tf-btn';
+                otherBtn.className = 'tf-btn';
+                if (guess === ex.is_grammatically_correct) clickedBtn.classList.add('correct');
+                else clickedBtn.classList.add('wrong');
+            };
+
+            btnTrue.onclick = () => handleGuess(true, btnTrue, btnFalse);
+            btnFalse.onclick = () => handleGuess(false, btnFalse, btnTrue);
+
+            btnContainer.appendChild(btnTrue);
+            btnContainer.appendChild(btnFalse);
+            block.appendChild(btnContainer);
+
+            const answerStr = ex.is_grammatically_correct ? "✅ 有道理" : "❌ 没道理";
+            block.appendChild(createFooter(answerStr));
+            app.appendChild(block);
+        });
+    }
+
+    renderEx1();
+    renderEx2();
+    renderEx3();
+
+</script>
+</body>
+</html>
